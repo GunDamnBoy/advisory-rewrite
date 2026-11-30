@@ -1,8 +1,8 @@
-# 哨兵回報 · 2026-11-29T15:53:43+00:00
+# 哨兵回報 · 2026-11-30T19:46:05+00:00
 
-- ❌ `sentinel.data_fresh` 最新一期是 2026-11-28，已經 48 小時 （上限 36，節奏 24 小時）—— 管線停了
+- ✅ `sentinel.data_fresh`
 - ✅ `sentinel.no_future_date`
-- ❌ `sentinel.updated_fresh` index.updated 是 2026-11-28T00:14:44+00:00，已經 40 小時 （上限 30，節奏 24 小時）—— 沒有人在跑
+- ✅ `sentinel.updated_fresh`
 - ✅ `sentinel.no_data_loss`
 - ⏭️ `sentinel.ledger_overdue` 這個系統還沒有訊號帳本，該項未執行
 
