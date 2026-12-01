@@ -122,7 +122,10 @@ ol.take li::marker{color:var(--brand);font-weight:700}
 table.w{width:100%;border-collapse:collapse}
 table.w td{border-top:1px solid var(--line2);padding:13px 6px;vertical-align:top;font-size:14px}
 table.w tr:first-child td{border-top:0}
-td.d{white-space:nowrap;color:var(--brand);font-weight:700;width:1%;padding-right:18px}
+/* 2026-12-01：`d` 早已從短日期長成整句節點（60–170 字元），nowrap 會把表格撐到 1,600px 以上、
+   右欄擠成一條細柱。改成可換行、固定約三成寬；窄螢幕改上下堆疊。 */
+td.d{white-space:normal;overflow-wrap:anywhere;color:var(--brand);font-weight:700;width:32%;min-width:11em;padding-right:18px;line-height:1.65}
+@media(max-width:700px){table.w td{display:block;width:auto}table.w td.d{border-top:1px solid var(--line2);padding-bottom:4px}table.w td.d+td{border-top:0;padding-top:4px}table.w tr:first-child td.d{border-top:0}}
 .rv{color:var(--dim);margin-top:8px;line-height:1.75}
 .vd{display:inline-block;border-radius:5px;padding:1px 9px;font-size:12px;
   margin-right:8px;font-weight:600}
