@@ -31,7 +31,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
 
@@ -79,11 +79,35 @@ jobs:
         run: python3 kb-core/tools/verify_site_index.py _site
 
       - uses: actions/configure-pages@v5
+
+      # **artifact 名稱帶上 run_attempt，讓每一次重跑都上傳一份不同名的 artifact。**
+      # 2026-12-06 run 47586111070：第 1 次 deploy-pages 在 GitHub 端暫時失敗
+      # （`Deployment failed, try again later`），按 Re-run failed jobs 之後，
+      # 同一個 run 裡多了第二份 `github-pages`，deploy-pages 直接報
+      # `Multiple artifacts named "github-pages" … Artifact count is 2.` ——
+      # **重跑本身就保證失敗**，而唯一的出路（Re-run all jobs）又被排程輪次的權限擋下。
+      # 名稱每次不同之後，任何一種重跑都只會找到自己那一份。
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+          name: github-pages-${{ github.run_attempt }}
+
+      # **部署的暫時性失敗在工作流裡自己重試一次**，不要讓它變成排程輪次要去按的按鈕。
+      # 第一次失敗不讓 job 失敗（continue-on-error），等 60 秒用同一份 artifact 再部署一次；
+      # 第二次也失敗才真的失敗（那時就不是暫時性的，該人來看）。
       - id: deploy
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
+      - name: 部署第一次失敗，等 60 秒
+        if: steps.deploy.outcome == 'failure'
+        run: sleep 60
+      - id: deploy_retry
+        if: steps.deploy.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
       # **部署完不等於讀者看得到。** 這一段之前是整條鏈唯一沒有人看的地方：
       # 回執證明 push、哨兵讀 checkout 證明 repo 內容夠新，
@@ -94,4 +118,4 @@ jobs:
       - name: 驗證線上那份就是剛上傳的那份
         run: |
           python3 kb-core/tools/verify_live.py \
-            "${{ steps.deploy.outputs.page_url }}" _site/data/index.json
+            "${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}" _site/data/index.json
