@@ -5,13 +5,15 @@ const $s=i=>document.getElementById(i),esc=s=>String(s==null?'':s).replace(/[&<>
 const cnum=n=>n>=0&&n<=10?'零一二三四五六七八九十'[n]:String(n),cnq=n=>n===2?'兩':cnum(n),mdz=s=>`${+s.slice(5,7)} 月 ${+s.slice(8,10)} 日`,plain=s=>String(s==null?'':s).replace(/<[^>]*>/g,'');
 const sgn=t=>{t=String(t).replace(/^-/,'−');return/^[+−]/.test(t)?`<i class="s-sg">${t[0]}</i>${esc(t.slice(1))}`:esc(t)};
 /* 標題拆行：兩句各一行；太長就縮小 */
-const headline=(el,t)=>{t=plain(t).replace(/[。]$/,'');const c=t.split(/(?<=[，；：、])/).filter(Boolean),L=t.length;el.innerHTML=(c.length===2?c:[t]).map((x,i,a)=>`<span>${esc(x)}${i===a.length-1&&!/[。！？]$/.test(x)?'。':''}</span>`).join('');const mx=c.length===2?Math.max(...c.map(x=>x.length)):L;el.classList.add(mx<=9?'s':mx<=15&&L<=30?'m':'l')};
+const headline=(el,t)=>{t=plain(t).replace(/[。]$/,'');const c=t.split(/(?<=[，；：])/).filter(Boolean),L=t.length,ok=c.length===2||c.length===3&&Math.max(...c.map(x=>x.length))<=13;el.innerHTML=(ok?c:[t]).map((x,i,a)=>`<span>${esc(x)}${i===a.length-1&&!/[。！？]$/.test(x)?'。':''}</span>`).join('');const mx=ok?Math.max(...c.map(x=>x.length)):L;el.classList.add(mx<=9&&c.length<3?'s':mx<=15?'m':'l')};
 const jget=async u=>{const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
 function Stage(o){
 const view=$s('sview'),cv=view.querySelector('canvas'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,st=[...document.querySelectorAll('.s-step')],K=st.map(e=>e.dataset.k);let api=null,k0='';
 const fail=e=>{document.documentElement.classList.add('s-nogl');console.warn('沒有 3D：',e&&e.message||e)};
 function scroll(){const y=scrollY-view.parentNode.offsetTop,vh=view.clientHeight,c=st.map(e=>e.offsetTop+e.offsetHeight-vh);let i=0;while(i<c.length-1&&y>=c[i+1])i++;const j=Math.min(i+1,c.length-1),u=j===i?0:Math.min(1,Math.max(0,((y-c[i])/(c[j]-c[i])-.14)/.72)),k=K[u<.5?i:j];api&&api.go(K[i],K[j],u);if(k!==k0){k0=k;view.className='s-view k-'+k;o.onStep&&o.onStep(k);api&&api.step(k)}}
 addEventListener('scroll',scroll,{passive:true});addEventListener('resize',scroll);
+/* 首屏裡的 #錨點只捲動、不改網址，避免動到各站自己的路由 */
+view.parentNode.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const t=document.getElementById(a.getAttribute('href').slice(1));if(t){e.preventDefault();t.scrollIntoView({behavior:calm?'auto':'smooth'})}});
 try{if(!window.THREE)throw Error('three.js 沒有載入');api=make()}catch(e){fail(e)}setTimeout(scroll,0);return api||{ctx:null,dirty(){}};
 function make(){
 const T=THREE,rd=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'}),sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,400),V=new T.Vector3();
