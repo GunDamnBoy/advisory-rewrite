@@ -12,7 +12,7 @@ document.querySelectorAll('[data-tab]').forEach(a=>a.addEventListener('click',()
 const CT=[[[-1.2,2.6,-1],[5.4,1.6,0],[1.8,-2.3,1.5]],[[-1.4,3.2,-1],[2.6,.6,0],[-1.2,-1.6,1.5]]];
 const poses={hero:m=>m?{p:[0,.6,24],t:[0,.6,0],s:[.5,.35],f:36}:{p:[0,.6,21],t:[1.6,.4,0],s:[.56,.46],f:30},th:m=>m?{p:[-4,3,25],t:[0,.6,0],s:[.5,.3],f:36}:{p:[-7,4,20],t:[1.4,.4,0],s:[.66,.48],f:31}};
 const cen=i=>{const m=innerWidth<900?1:0,c=CT[m][i%3];return i<3?c:[c[0]*1.7,c[1]*1.7,-4]};SE.forEach((_,i)=>poses['a'+i]=m=>{const c=cen(i);return m?{p:[c[0]+1.5,c[1]+.8,c[2]+17.5],t:c,s:[.5,.29],f:33}:{p:[c[0]+2.6,c[1]+1,c[2]+11],t:c,s:[.7,.48],f:32}});
-Stage({bg:[[0,'#021726'],[.55,'#063354'],[1,'#0c639a']],poses,build(c){const{T,sc,rnd:R}=c,G=()=>{let s=0;for(let i=0;i<6;i++)s+=R();return(s-3)/1.2},N=ALL.length,P=[],E=[],col=[],siz=[],ph=[],sec=[];
+Stage({own:1,bg:[[0,'#021726'],[.55,'#063354'],[1,'#0c639a']],poses,build(c){const{T,sc,rnd:R}=c,G=()=>{let s=0;for(let i=0;i<6;i++)s+=R();return(s-3)/1.2},N=ALL.length,P=[],E=[],col=[],siz=[],ph=[],sec=[];
  const add=(v,s,k,h)=>{P.push(v);siz.push(s);sec.push(k);ph.push(R()*6.28);col.push(...h);return P.length-1};
  SE.forEach((s,i)=>{const n=s.groups.length,C=cen(i),w=.95+n*.17;s.groups.forEach((g,j)=>{const a=j/n*2*Math.PI+i*1.3,rr=n<2?0:w*(.72+.3*(j%2)),gc=new T.Vector3(C[0]+Math.cos(a)*rr*1.16,C[1]+Math.sin(a)*rr*.86,C[2]+G()*.9);g.c=gc;const ids=[];(g.cards||[]).forEach(cd=>{const hot=cd.thread,o=ALL.find(x=>x.c===cd);o.id=add(new T.Vector3(gc.x+G()*.46,gc.y+G()*.36,gc.z+G()*.5),hot?2.5:cd.deep?2:1,i,hot?[1,.86,.52]:cd.deep?[1,1,1]:[.80,.93,1]);ids.push(o.id)});
   /* 最短連線把同組的星接成星座 */
