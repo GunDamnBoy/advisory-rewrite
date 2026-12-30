@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>投顧知識庫儀表板</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Schibsted+Grotesk:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&family=Noto+Serif+TC:wght@900&family=Bodoni+Moda:opsz,wght@6..96,500&display=swap" rel="stylesheet">
 <style>
 /* KB 設計系統 v1（2026-12-01，比照「三庫合一晨報」；本站站色 天藍 #4fb3e8）
    VOICE: 晨間交班單，結論先行，一句一件事
@@ -179,10 +179,15 @@ footer{color:var(--faint);font-size:13px;padding:20px 0 40px;border-top:1.5px so
 /* 手機版：篩選框獨佔一行，不再和「更早」選單擠同一行（原本只剩約 70px，提示字只看得到「篩:」，2026-12-16 修）。 */
 @media(max-width:700px){ #q{flex:1 1 100%} #older{flex:1;min-width:0} }
 </style>
+<link rel="stylesheet" href="stage.css?v=1"><link rel="stylesheet" href="skin.css?v=1"><meta name="theme-color" content="#021726">
 </head>
 <body>
+<!-- 2026-12-30 改版：首屏「星圖」。stage.css、stage.js 是共用鏡頭，scene.js 是造型，skin.css 是下半頁外觀 -->
+<section class="s-stage" aria-label="今天的星圖"><div class="s-view k-hero" id="sview"><canvas role="img" aria-label="一片星空。一顆星是今天的一張新聞卡，同一組的卡連成星座。"></canvas></div>
+<div class="s-steps" id="steps"><div class="s-step" data-k="hero"><div class="s-top"><span class="s-mark">投顧知識庫</span><nav id="nav"></nav></div>
+<h2 class="s-h1" id="h1"><span>讀取中</span></h2><div class="s-ld"><p><span id="lead"></span><small id="date"></small></p><div class="s-big"><b class="s-n" id="big">—</b><span id="bigt"></span></div></div></div></div></section>
 
-<div class="bar">
+<div class="bar" id="full">
   <div class="wrap">
     <div class="top">
       <div class="brand"><h1>投顧知識庫儀表板</h1><span class="sub num" id="sub"></span></div>
@@ -411,7 +416,7 @@ function paint(){
   $("#tabs").innerHTML=list.map(t=>
     `<button class="${t.id===TAB?"on":""}" data-t="${t.id}">${esc(t.name)}</button>`).join("");
   $("#tabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{
-    TAB=b.dataset.t; setHash(); paint(); scrollTo(0,0);
+    TAB=b.dataset.t; setHash(); paint(); document.querySelector(".tabbar").previousElementSibling.scrollIntoView();
   });
 
   let body;
@@ -496,5 +501,8 @@ async function main(){
 }
 main();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="stage.js?v=1"></script>
+<script src="scene.js?v=1"></script>
 </body>
 </html>
