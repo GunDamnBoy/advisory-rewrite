@@ -444,7 +444,7 @@ function heroHtml(d){
   const dl=(!isNaN(lv)&&Number.isFinite(prev))?(lv-prev):null;
   const cells=[];
   if(!isNaN(lv)) cells.push(`<div><small>風險溫度</small><b class="num">${lv}</b><br><em class="num">${dl==null?"編輯判斷":("前一版 "+prev+"，"+(dl>0?"+":"")+dl)}</em></div>`);
-  (ov.snap||[]).forEach(s=>cells.push(`<div><small title="${esc(s.k||"")}">${esc(String(s.k||"").split(/[（(]/)[0])}</small><b class="num">${s.v||(s.num!=null?fmt(s.num):"")}</b><br><em class="num">${s.chgPct!=null&&!/%$/.test(s.v||"")?pct(s.chgPct):s.chgPct!=null?(s.chgPct>0?"▲ 上升":s.chgPct<0?"▼ 下降":"持平"):esc(s.tone||"")}</em></div>`));
+  (ov.snap||[]).forEach(s=>cells.push(`<div><small title="${esc(String(s.k||"").replace(/chgPct/g,"漲跌幅"))}">${esc(String(s.k||"").split(/[（(]/)[0])}</small><b class="num">${s.v||(s.num!=null?fmt(s.num):"")}</b><br><em class="num">${s.chgPct!=null&&!/%$/.test(s.v||"")?pct(s.chgPct):s.chgPct!=null?(s.chgPct>0?"▲ 上升":s.chgPct<0?"▼ 下降":"持平"):esc(s.tone||"")}</em></div>`));
   return `<div class="headline">${d.headline||""}</div>
     <div class="stamp num">${esc(d.stamp||"")} ｜ 全站 <b>${d.cards??"—"}</b> 則</div>
     ${cells.length?`<div class="kpi">${cells.join("")}</div>`:""}`;
