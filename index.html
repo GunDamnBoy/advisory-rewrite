@@ -444,7 +444,7 @@ function heroHtml(d){
   const dl=(!isNaN(lv)&&Number.isFinite(prev))?(lv-prev):null;
   const cells=[];
   if(!isNaN(lv)) cells.push(`<div><small>風險溫度</small><b class="num">${lv}</b><br><em class="num">${dl==null?"編輯判斷":("前一版 "+prev+"，"+(dl>0?"+":"")+dl)}</em></div>`);
-  (ov.snap||[]).forEach(s=>cells.push(`<div><small title="${esc(s.k||"")}">${esc(String(s.k||"").split(/[（(]/)[0])}</small><b class="num">${s.num!=null?fmt(s.num):(s.v||"")}</b><br><em class="num">${s.chgPct!=null?pct(s.chgPct):esc(s.tone||"")}</em></div>`));
+  (ov.snap||[]).forEach(s=>cells.push(`<div><small title="${esc(s.k||"")}">${esc(String(s.k||"").split(/[（(]/)[0])}</small><b class="num">${s.v||(s.num!=null?fmt(s.num):"")}</b><br><em class="num">${s.chgPct!=null&&!/%$/.test(s.v||"")?pct(s.chgPct):s.chgPct!=null?(s.chgPct>0?"▲ 上升":s.chgPct<0?"▼ 下降":"持平"):esc(s.tone||"")}</em></div>`));
   return `<div class="headline">${d.headline||""}</div>
     <div class="stamp num">${esc(d.stamp||"")} ｜ 全站 <b>${d.cards??"—"}</b> 則</div>
     ${cells.length?`<div class="kpi">${cells.join("")}</div>`:""}`;
@@ -470,7 +470,9 @@ function paintDates(){
   const q=$("#q"); q.oninput=e=>{ Q=e.target.value.trim().toLowerCase(); paint(); };
 }
 
+/* 換日期時整頁重開，首屏的星座和下面的內容才會是同一天 */
 async function show(date){
+  if(DOC&&date!==DOC.date){ try{ sessionStorage.setItem("full","1"); }catch(e){} history.replaceState(null,"",`#${date}/${TAB||""}`.replace(/\/$/,"")); location.reload(); return; }
   ENTRY=DAYS.find(x=>x.date===date)||DAYS[0];
   DOC=await getJSON(ENTRY.file);   // 相對路徑（本 repo）或絕對網址（舊站存檔）
   $("#updated").innerHTML=`最後更新 <b>${esc(ENTRY.stamp||DOC.stamp||"")}</b>`;
@@ -505,6 +507,6 @@ main();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="stage.js?v=3"></script>
-<script src="scene.js?v=2"></script>
+<script src="scene.js?v=3"></script>
 </body>
 </html>
